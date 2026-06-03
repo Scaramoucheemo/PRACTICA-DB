@@ -1,0 +1,56 @@
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #fff0f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+}
+
+.menu-container {
+    text-align: center;
+}
+
+h1 {
+    color: #d63384;
+    margin-bottom: 2rem;
+    font-size: 2rem;
+}
+
+.db-options {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.db-card {
+    background-color: white;
+    padding: 1.5rem;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    width: 180px;
+    text-align: center;
+}
+
+.db-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.db-card img {
+    width: 80px;
+    height: auto;
+    margin-bottom: 1rem;
+}
+
+.db-card p {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #6d1b7b;
+}
+

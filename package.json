@@ -1,0 +1,21 @@
+{
+  "name": "proyecto-base-de-datos",
+  "version": "1.0.0",
+  "description": "Proyecto para bases de datos",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js"
+  },
+  "author": "Daniela, Valeria y Justin",
+  "license": "ISC",
+  "keywords": [],
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "http-proxy-middleware": "^3.0.3",
+    "mongodb": "^6.15.0",
+    "mysql2": "^3.14.0",
+    "php-express": "^0.0.3"
+  }
+}

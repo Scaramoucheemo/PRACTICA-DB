@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>MongoDB</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fff5fa;
+            color: #333;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: #d63384;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #c2185b;
+        }
+        
+        .cards-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        .card {
+            background-color: #ffffff;
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #6d1b7b;
+        }
+        
+        select, input, textarea {
+            width: 100%;
+            padding: 0.6rem;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+            background-color: #fff0f6;
+        }
+        
+        textarea.json-input {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        button {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 12px;
+            background-color: #d63384;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 0.5rem;
+        }
+        
+        button:hover {
+            background-color: #ad1457;
+        }
+        
+        .btn-secondary {
+            background-color: #f06292;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e91e63;
+        }
+        
+        .btn-danger {
+            background-color: #ff6f61;
+        }
+        
+        .btn-danger:hover {
+            background-color: #d84315;
+        }
+        
+        .suggestions {
+            font-size: 0.9rem;
+            color: #888;
+            margin-top: 0.3rem;
+        }
+        
+        .predefined-commands {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .predefined-cmd {
+            background-color: #fde2e4;
+            color: #6a1b9a;
+            padding: 0.4rem 0.8rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-size: 0.9rem;
+        }
+        
+        .predefined-cmd:hover {
+            background-color: #f8bbd0;
+        }
+        
+        #results {
+            margin-top: 1rem;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        th, td {
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #f48fb1;
+            color: white;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 16px;
+            width: 400px;
+            max-width: 90%;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            color: #c2185b;
+            margin-bottom: 1rem;
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 3px solid #fff;
+            border-top: 3px solid #c2185b;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+        } 
+    </style>
+</head>
+<body>
+    <button class="back-to-menu" onclick="location.href='index.html'">← Volver al Menú</button>
+    <div class="container">
+        <h1>CRUD MongoDB</h1>
+        
+        <div class="card">
+            <div class="db-selector">
+                <div class="form-group">
+                    <label for="database">Base de Datos:</label>
+                    <div class="db-actions">
+                        <select id="database"></select>
+                        <button id="create-db-btn" class="btn-secondary">Nueva</button>
+                        <button id="refresh-btn" style="width: auto;">
+                            <span id="refresh-text">Actualizar</span>
+                            <span id="refresh-loader" class="loading" style="display: none;"></span>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="collection">Colección:</label>
+                    <select id="collection"></select>
+                </div>
+            </div>
+        </div>
+
+        <div class="cards-container">
+            <div class="card">
+                <h2 class="section-title">Altas</h2>
+                
+                <div class="cmd-group">
+                    <div class="cmd-group-title">Comandos predefinidos:</div>
+                    <div class="predefined-commands">
+                        <div class="predefined-cmd" onclick="setInsertCommand('insertOne', {})">Insertar documento vacío</div>
+                        <div class="predefined-cmd" onclick="setInsertCommand('insertOne', {id: 5,Nombre: 'Ejemplo', Edad: 30})">Insertar usuario básico</div>
+                        <div class="predefined-cmd" onclick="setInsertCommand('insertOne', {producto: 'Ejemplo', precio: 99.99, stock: 10})">Insertar producto</div>
+                        <div class="predefined-cmd" onclick="setInsertCommand('insertMany', [{nombre: 'Juan'}, {nombre: 'Ana'}])">Insertar múltiples</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="insert-data">Documento a insertar (JSON):</label>
+                    <textarea id="insert-data" class="json-input" placeholder='{"Nombre": "Ejemplo", "Edad": 30}'></textarea>
+                    <div id="insert-suggestions" class="suggestions"></div>
+                </div>
+                <button id="insert-btn">
+                    <span id="insert-text">Insertar Documento</span>
+                    <span id="insert-loader" class="loading" style="display: none;"></span>
+                </button>
+                <div id="insert-message"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">Bajas</h2>
+                
+                <div class="cmd-group">
+                    <div class="cmd-group-title">Comandos predefinidos:</div>
+                    <div class="predefined-commands">
+                        <div class="predefined-cmd" onclick="setDeleteCommand('deleteOne', {})">Eliminar un documento</div>
+                        <div class="predefined-cmd" onclick="setDeleteCommand('deleteMany', {Edad: {$gt: 20}})">Eliminar mayores de 20</div>
+                        <div class="predefined-cmd" onclick="setDeleteCommand('deleteMany', {status: 'inactivo'})">Eliminar inactivos</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="delete-query">Filtro para eliminar (JSON):</label>
+                    <textarea id="delete-query" class="json-input" placeholder='{"nombre": "Ejemplo"}'></textarea>
+                    <div id="delete-suggestions" class="suggestions"></div>
+                </div>
+                <button id="delete-btn">
+                    <span id="delete-text">Eliminar Documentos</span>
+                    <span id="delete-loader" class="loading" style="display: none;"></span>
+                </button>
+                <div id="delete-message"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">Cambios</h2>
+                
+                <div class="cmd-group">
+                    <div class="cmd-group-title">Comandos predefinidos:</div>
+                    <div class="predefined-commands">
+                        <div class="predefined-cmd" onclick="setUpdateCommand('updateOne', {Nombre:'Jona'}, {$set: {Nombre: 'Fernando'}})">Actualizar estado</div>
+                        <div class="predefined-cmd" onclick="setUpdateCommand('updateMany', {Edad: {$set: 18}}, {$inc: {Edad: 1}})">Incrementar edad</div>
+                        <div class="predefined-cmd" onclick="setUpdateCommand('updateMany', {}, {$currentDate: {ultimaActualizacion: true}})">Agregar timestamp</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="update-filter">Filtro para actualizar (JSON):</label>
+                    <textarea id="update-filter" class="json-input" placeholder='{"Nombre": "Ejemplo"}'></textarea>
+                    <div id="update-filter-suggestions" class="suggestions"></div>
+                </div>
+                <div class="form-group">
+                    <label for="update-data">Datos a actualizar (JSON):</label>
+                    <textarea id="update-data" class="json-input" placeholder='{"$set": {"Edad": 31}}'></textarea>
+                    <div id="update-data-suggestions" class="suggestions"></div>
+                </div>
+                <button id="update-btn">
+                    <span id="update-text">Actualizar Documentos</span>
+                    <span id="update-loader" class="loading" style="display: none;"></span>
+                </button>
+                <div id="update-message"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">Consultas</h2>
+                
+                <div class="cmd-group">
+                    <div class="cmd-group-title">Comandos predefinidos:</div>
+                    <div class="predefined-commands">
+                        <div class="predefined-cmd" onclick="setFindCommand('find', {})">Todos los documentos</div>
+                        <div class="predefined-cmd" onclick="setFindCommand('find', {status: 'activo'})">Documentos activos</div>
+                        <div class="predefined-cmd" onclick="setFindCommand('find', {Edad: {$gt: 21}}).limit(10)">Mayores de 21 (limit 10)</div>
+                        <div class="predefined-cmd" onclick="setFindCommand('find', {}).sort({Nombre: 1})">Ordenar por nombre</div>
+                        <div class="predefined-cmd" onclick="setFindCommand('aggregate', [{$match: {status: 'activo'}}, {$group: {_id: '$departamento', total: {$sum: 1}}}])">Agregación por departamento</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="find-query">Filtro de búsqueda (JSON):</label>
+                    <textarea id="find-query" class="json-input" placeholder='{}'></textarea>
+                    <div id="find-suggestions" class="suggestions"></div>
+                </div>
+                <button id="find-btn">
+                    <span id="find-text">Buscar Documentos</span>
+                    <span id="find-loader" class="loading" style="display: none;"></span>
+                </button>
+                <div id="results">
+                    <table id="results-table">
+                        <thead>
+                            <tr id="table-header"></tr>
+                        </thead>
+                        <tbody id="table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="create-db-modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Crear nueva base de datos</h3>
+            <div class="form-group">
+                <label for="modal-db-name">Nombre de la base de datos:</label>
+                <input type="text" id="modal-db-name" placeholder="Ej: clientes_db" required>
+            </div>
+            <div class="form-group">
+                <label for="modal-collection-name">Colección inicial (opcional):</label>
+                <input type="text" id="modal-collection-name" placeholder="Ej: usuarios">
+            </div>
+            <div class="modal-actions">
+                <button id="cancel-create-db" class="btn-danger">Cancelar</button>
+                <button id="confirm-create-db" class="btn-secondary">
+                    <span id="create-db-text">Crear</span>
+                    <span id="create-db-loader" class="loading" style="display: none;"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="http://localhost:3000/js/mongosh.js"></script>
+</body>
+</html>
